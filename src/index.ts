@@ -27,16 +27,14 @@ const buildChallenges = [
   "Build this: a simple way for a team to celebrate finishing small tasks.",
 ];
 
-app.command("/alfred", async ({ ack, respond }) => {
-  await ack();
-
+app.command("/alfred", async ({ ack }) => {
   const challenge =
     buildChallenges[Math.floor(Math.random() * buildChallenges.length)];
   if (!challenge) {
     throw new Error("No build challenges are configured.");
   }
 
-  await respond(challenge);
+  await ack({ text: challenge });
 });
 
 app.event("member_joined_channel", async ({ event, say }) => {
