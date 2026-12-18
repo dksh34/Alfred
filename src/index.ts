@@ -77,7 +77,8 @@ app.event("member_joined_channel", async ({ event, say }) => {
   });
 });
 
-await app.start(process.env.PORT || 8000);
+const port = process.env.PORT || 3000;
+await app.start(port);
 
-app.logger.info("Alfred is now ready to serve, Master Bruce");
+app.logger.info(`Alfred is now ready to serve on port ${port}, Master Bruce`);
 
