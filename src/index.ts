@@ -27,7 +27,7 @@ const buildChallenges = [
   "Build this: a simple way for a team to celebrate finishing small tasks.",
 ];
 
-app.command("/alfred", async ({ ack }) => {
+app.command("/daily", async ({ ack }) => {
   const challenge =
     buildChallenges[Math.floor(Math.random() * buildChallenges.length)];
   if (!challenge) {
@@ -44,7 +44,7 @@ app.event("member_joined_channel", async ({ event, say }) => {
     "stay curious, and finish what you start.\n" +
     "As you train to become Batman's successor, I'll set challenges and test your work.\n" +
     "What are you planning to build first?\n" +
-    "Type `/alfred` to get your daily challenge.\n" +
+    "Type `/daily` to get your daily challenge.\n" +
     "(to all of the people in here this is just a project for the advent day 4, please dont take this as a ysws) -dksh (channel manager)";
   const voteText =
     "*Should this become an actual YSWS?? If yes then VOTE!!!!*\n\n" +
