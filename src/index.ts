@@ -24,6 +24,10 @@ app.command("/alfred", async ({ ack, respond }) => {
   await respond("How can I help, Master Bruce?");
 });
 
+app.event("member_joined_channel", async ({ event, say }) => {
+  await say(`<@${event.user}>`);
+});
+
 (async () => {
   await app.start(process.env.PORT || 8000);
 
