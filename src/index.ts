@@ -25,7 +25,13 @@ app.command("/alfred", async ({ ack, respond }) => {
 });
 
 app.event("member_joined_channel", async ({ event, say }) => {
-  await say(`<@${event.user}>`);
+  await say(
+    `Welcome <@${event.user}> to the Batcave! :bat:\n` +
+      "I'm Alfred, your project mentor. Build software or hardware projects, " +
+      "stay curious, and finish what you start.\n" +
+      "As you train to become Batman's successor, I'll set challenges and test your work.\n" +
+      "What are you planning to build first?",
+  );
 });
 
 (async () => {
