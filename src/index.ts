@@ -14,53 +14,72 @@ if (!signingSecret) {
   throw new Error("SLACK_SIGNING_SECRET is not set");
 }
 
-const channel = process.env.CHANNEL_ID;
-
-if (!channel) {
-  throw new Error("CHANNEL_ID is not set");
-}
-
 const app = new App({
   token,
   signingSecret,
 });
 
+const buildChallenges = [
+  "Build this: a tiny app that helps someone remember one useful daily habit.",
+  "Build this: a tool that turns a week's tasks into a simple game.",
+  "Build this: a web page that recommends a small creative project.",
+  "Build this: a device that makes it easier to tell when a plant needs water.",
+  "Build this: a simple way for a team to celebrate finishing small tasks.",
+];
+
 app.command("/alfred", async ({ ack, respond }) => {
   await ack();
-  await respond("How can I help, Master Bruce?");
+
+  const challenge =
+    buildChallenges[Math.floor(Math.random() * buildChallenges.length)];
+  if (!challenge) {
+    throw new Error("No build challenges are configured.");
+  }
+
+  await respond(challenge);
 });
 
 app.event("member_joined_channel", async ({ event, say }) => {
-  await say(
+  const welcomeText =
     `Welcome <@${event.user}> to the Batcave! :bat:\n` +
-      "I'm Alfred, your project mentor. Build software or hardware projects, " +
-      "stay curious, and finish what you start.\n" +
-      "As you train to become Batman's successor, I'll set challenges and test your work.\n" +
-      "What are you planning to build first?\n" +
-      "(to all of the people in here this is just a project for the advent day 4, please dont take this as a ysws) -dksh (channel manager)",
-  );
+    "I'm Alfred, your project mentor. Build software or hardware projects, " +
+    "stay curious, and finish what you start.\n" +
+    "As you train to become Batman's successor, I'll set challenges and test your work.\n" +
+    "What are you planning to build first?\n" +
+    "Type `/alfred` to get your daily challenge.\n" +
+    "(to all of the people in here this is just a project for the advent day 4, please dont take this as a ysws) -dksh (channel manager)";
+  const voteText =
+    "*Should this become an actual YSWS?? If yes then VOTE!!!!*\n\n" +
+    "React with :white_check_mark: for *yesss!!!* or :x: for *no*";
+
+  await say({
+    text: `${welcomeText}\n\n${voteText}`,
+    blocks: [
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: welcomeText,
+        },
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: voteText,
+        },
+      },
+      {
+        type: "image",
+        image_url:
+          "https://github.com/dksh34/slack-asset/blob/main/batman.png?raw=true",
+        alt_text: "Metallic silver Batman emblem on a dark black background",
+      },
+    ],
+  });
 });
 
 await app.start(process.env.PORT || 8000);
 
 app.logger.info("Alfred is now ready to serve, Master Bruce");
-
-await app.client.chat.postMessage({
-  channel,
-  text: 'Should this become an actual YSWS?? If yes then VOTE!!!!',
-  blocks: [
-    {
-      type: 'section',
-      text: {
-        type: 'mrkdwn',
-        text: '*Should this become an actual YSWS?? If yes then VOTE!!!!*\n\nReact with :white_check_mark: for *yesss!!!* or :x: for *no*',
-      },
-    },
-    {
-      type: 'image',
-      image_url: 'https://github.com/dksh34/slack-asset/blob/main/batman.png?raw=true',
-      alt_text: 'Metallic silver Batman emblem on a dark black background',
-    },
-  ],
-});
 
