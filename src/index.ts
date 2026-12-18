@@ -1,5 +1,32 @@
 import { App } from "@slack/bolt";
-import "dotenv/config";
+import { config } from "dotenv";
 
-const token = process.env.SLACK_BOT_TOKEN!;
-const signingSecret = process.env.SLACK_SIGNING_SECRET!;
+config();
+
+const token = process.env.SLACK_BOT_TOKEN;
+const signingSecret = process.env.SLACK_SIGNING_SECRET;
+
+if (!token) {
+  throw new Error("SLACK_BOT_TOKEN is not set");
+}
+
+if (!signingSecret) {
+  throw new Error("SLACK_SIGNING_SECRET is not set");
+}
+
+const app = new App({
+  token,
+  signingSecret,
+});
+
+app.command("/alfred", async ({ ack, respond }) => {
+  await ack();
+  await respond("How can I help, Master Bruce?");
+});
+
+(async () => {
+  await app.start(process.env.PORT || 8000);
+
+  app.logger.info("Alfred is now ready to serve, Master Bruce");
+})();
+
