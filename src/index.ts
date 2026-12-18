@@ -37,6 +37,34 @@ app.command("/daily", async ({ ack }) => {
   await ack({ text: challenge });
 });
 
+app.action("ysws_vote_yes", async ({ ack, body, client }) => {
+  await ack();
+
+  const channelId = body.channel?.id;
+  if (!channelId) {
+    throw new Error("Cannot post the vote response without a channel ID.");
+  }
+
+  await client.chat.postMessage({
+    channel: channelId,
+    text: "That's a yes, Master Bruce! Your chances of choosing your successor just went up. :bat:",
+  });
+});
+
+app.action("ysws_vote_no", async ({ ack, body, client }) => {
+  await ack();
+
+  const channelId = body.channel?.id;
+  if (!channelId) {
+    throw new Error("Cannot post the vote response without a channel ID.");
+  }
+
+  await client.chat.postMessage({
+    channel: channelId,
+    text: `I see <@${body.user.id}> voted no. I respect your vote, but if you change your mind, the Yes button is right there!`,
+  });
+});
+
 app.event("member_joined_channel", async ({ event, say }) => {
   const welcomeText =
     `Welcome <@${event.user}> to the Batcave! :bat:\n` +
@@ -47,11 +75,10 @@ app.event("member_joined_channel", async ({ event, say }) => {
     "Type `/daily` to get your daily challenge.\n" +
     "(to all of the people in here this is just a project for the advent day 4, please dont take this as a ysws) -dksh (channel manager)";
   const voteText =
-    "*Should this become an actual YSWS?? If yes then VOTE!!!!*\n\n" +
-    "React with :white_check_mark: for *yesss!!!* or :x: for *no*";
+    "*Should this become an actual YSWS? Vote using the buttons below!*";
 
   await say({
-    text: `${welcomeText}\n\n${voteText}`,
+    text: `${welcomeText}\n\n${voteText} Yes or No`,
     blocks: [
       {
         type: "section",
@@ -72,6 +99,32 @@ app.event("member_joined_channel", async ({ event, say }) => {
         image_url:
           "https://github.com/dksh34/slack-asset/blob/main/batman.png?raw=true",
         alt_text: "Metallic silver Batman emblem on a dark black background",
+      },
+      {
+        type: "actions",
+        elements: [
+          {
+            type: "button",
+            action_id: "ysws_vote_yes",
+            text: {
+              type: "plain_text",
+              text: "Yes",
+              emoji: true,
+            },
+            style: "primary",
+            value: "yes",
+          },
+          {
+            type: "button",
+            action_id: "ysws_vote_no",
+            text: {
+              type: "plain_text",
+              text: "No",
+              emoji: true,
+            },
+            value: "no",
+          },
+        ],
       },
     ],
   });
